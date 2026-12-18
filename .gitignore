@@ -1,0 +1,12 @@
+__pycache__
+.pytest*
+.ruff_cache
+.venv
+.coverage
+
+# Exported household data is private
+data/
+
+# Home Assistant configuration
+config/*
+!config/configuration.yaml

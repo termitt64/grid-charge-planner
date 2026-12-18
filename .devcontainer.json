@@ -1,0 +1,23 @@
+{
+    "name": "grid-charge-planner",
+    "image": "mcr.microsoft.com/devcontainers/python:3.14",
+    "postCreateCommand": "bash scripts/setup",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "anthropic.claude-code",
+                "charliermarsh.ruff",
+                "ms-python.python",
+                "ms-python.vscode-pylance"
+            ],
+            "settings": {
+                "files.eol": "\n",
+                "editor.formatOnSave": true,
+                "files.trimTrailingWhitespace": true,
+                "python.testing.pytestEnabled": true,
+                "[python]": { "editor.defaultFormatter": "charliermarsh.ruff" }
+            }
+        }
+    },
+    "remoteUser": "vscode"
+}
