@@ -14,6 +14,7 @@ ignore = [
     "COM812", # incompatible with formatter
     "ISC001", # incompatible with formatter
     "CPY001", # no license chosen yet
+    "EXE002", # the Windows bind mount shows every file as executable
 ]
 
 [lint.flake8-pytest-style]

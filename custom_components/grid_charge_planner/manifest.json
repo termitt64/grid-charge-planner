@@ -1,0 +1,12 @@
+{
+  "domain": "grid_charge_planner",
+  "name": "Grid Charge Planner",
+  "after_dependencies": ["energy", "weather"],
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["recorder"],
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

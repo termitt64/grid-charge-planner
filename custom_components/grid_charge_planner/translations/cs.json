@@ -1,0 +1,224 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Vstupy",
+        "description": "Plánovač tyto entity jen čte. Střídač nikdy neovládá.",
+        "data": {
+          "load_energy": "Spotřeba domu",
+          "battery_soc": "Stav nabití baterie",
+          "outdoor_temperature": "Venkovní teplota",
+          "weather": "Předpověď počasí",
+          "buy_price": "Nákupní cena",
+          "sell_price": "Prodejní cena",
+          "pv_forecast": "Předpověď výroby FVE"
+        },
+        "data_description": {
+          "load_energy": "Celkový senzor energie v kWh s dlouhodobými statistikami",
+          "outdoor_temperature": "Měřená teplota s dlouhodobými statistikami",
+          "weather": "Musí poskytovat hodinovou předpověď",
+          "buy_price": "Senzor, jehož atributy obsahují ceny podle času, včetně poplatků",
+          "sell_price": "Volitelné. Bez ní má dodaná energie nulovou hodnotu.",
+          "pv_forecast": "Vyberte jednu nebo více. Sčítají se, proto každé pole panelů vyberte jen jednou."
+        }
+      },
+      "battery": {
+        "title": "Baterie",
+        "description": "Energie se měří na baterii.",
+        "data": {
+          "capacity": "Kapacita",
+          "reserve_soc": "Rezerva",
+          "max_grid_soc": "Nejvyšší úroveň nabíjení ze sítě",
+          "max_charge_power": "Maximální nabíjecí výkon",
+          "max_discharge_power": "Maximální vybíjecí výkon",
+          "charge_efficiency": "Účinnost nabíjení",
+          "discharge_efficiency": "Účinnost vybíjení"
+        },
+        "data_description": {
+          "reserve_soc": "Plán nikdy nevybíjí pod tuto úroveň",
+          "max_charge_power": "Výkon, kterého baterie skutečně dosáhne, ne jmenovitý výkon střídače"
+        }
+      },
+      "extras": {
+        "title": "Volitelné vstupy",
+        "description": "Co nemáte, nechte prázdné.",
+        "data": {
+          "solar_delay": "Odložené nabíjení ze slunce",
+          "solar_delay_end": "Konec odložení",
+          "solar_delay_soc": "Odložení končí pod úrovní",
+          "charger_power": "Výkon nabíječky auta",
+          "charger_behind_meter": "Nabíječka auta je za měřením domu",
+          "charger_idle_power": "Klidová hodnota nabíječky"
+        },
+        "data_description": {
+          "solar_delay": "Když je zapnuto, plán posílá přebytky do sítě místo do baterie",
+          "solar_delay_end": "Entita s časem konce, například pomocník pro datum a čas",
+          "solar_delay_soc": "Pod touto úrovní baterie ji slunce opět nabíjí",
+          "charger_power": "Nabíjení auta se odečte z historie spotřeby. Budoucí nabíjení se nepředpovídá.",
+          "charger_behind_meter": "Přepínač, který ukazuje zapojení. Bez něj nebo jeho historie plánovač rozhodne podle spotřeby domu.",
+          "charger_idle_power": "Výkon, který nabíječka hlásí, i když se auto nenabíjí"
+        }
+      }
+    },
+    "error": {
+      "no_prices": "V atributech tohoto senzoru nejsou ceny s časem",
+      "no_pv": "Vyberte alespoň jednu předpověď",
+      "battery": "Rezerva musí být nižší než nejvyšší úroveň nabíjení ze sítě",
+      "delay_end": "Vyberte entitu s časem konce",
+      "levels": "Zadejte kladná čísla oddělená čárkou"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Co chcete změnit?",
+        "menu_options": {
+          "inputs": "Vstupy",
+          "battery": "Baterie",
+          "extras": "Volitelné vstupy",
+          "planning": "Plánování"
+        }
+      },
+      "inputs": {
+        "title": "Vstupy",
+        "description": "Plánovač tyto entity jen čte. Střídač nikdy neovládá.",
+        "data": {
+          "load_energy": "Spotřeba domu",
+          "battery_soc": "Stav nabití baterie",
+          "outdoor_temperature": "Venkovní teplota",
+          "weather": "Předpověď počasí",
+          "buy_price": "Nákupní cena",
+          "sell_price": "Prodejní cena",
+          "pv_forecast": "Předpověď výroby FVE"
+        },
+        "data_description": {
+          "load_energy": "Celkový senzor energie v kWh s dlouhodobými statistikami",
+          "outdoor_temperature": "Měřená teplota s dlouhodobými statistikami",
+          "weather": "Musí poskytovat hodinovou předpověď",
+          "buy_price": "Senzor, jehož atributy obsahují ceny podle času, včetně poplatků",
+          "sell_price": "Volitelné. Bez ní má dodaná energie nulovou hodnotu.",
+          "pv_forecast": "Vyberte jednu nebo více. Sčítají se, proto každé pole panelů vyberte jen jednou."
+        }
+      },
+      "battery": {
+        "title": "Baterie",
+        "description": "Energie se měří na baterii.",
+        "data": {
+          "capacity": "Kapacita",
+          "reserve_soc": "Rezerva",
+          "max_grid_soc": "Nejvyšší úroveň nabíjení ze sítě",
+          "max_charge_power": "Maximální nabíjecí výkon",
+          "max_discharge_power": "Maximální vybíjecí výkon",
+          "charge_efficiency": "Účinnost nabíjení",
+          "discharge_efficiency": "Účinnost vybíjení"
+        },
+        "data_description": {
+          "reserve_soc": "Plán nikdy nevybíjí pod tuto úroveň",
+          "max_charge_power": "Výkon, kterého baterie skutečně dosáhne, ne jmenovitý výkon střídače"
+        }
+      },
+      "extras": {
+        "title": "Volitelné vstupy",
+        "description": "Co nemáte, nechte prázdné.",
+        "data": {
+          "solar_delay": "Odložené nabíjení ze slunce",
+          "solar_delay_end": "Konec odložení",
+          "solar_delay_soc": "Odložení končí pod úrovní",
+          "charger_power": "Výkon nabíječky auta",
+          "charger_behind_meter": "Nabíječka auta je za měřením domu",
+          "charger_idle_power": "Klidová hodnota nabíječky"
+        },
+        "data_description": {
+          "solar_delay": "Když je zapnuto, plán posílá přebytky do sítě místo do baterie",
+          "solar_delay_end": "Entita s časem konce, například pomocník pro datum a čas",
+          "solar_delay_soc": "Pod touto úrovní baterie ji slunce opět nabíjí",
+          "charger_power": "Nabíjení auta se odečte z historie spotřeby. Budoucí nabíjení se nepředpovídá.",
+          "charger_behind_meter": "Přepínač, který ukazuje zapojení. Bez něj nebo jeho historie plánovač rozhodne podle spotřeby domu.",
+          "charger_idle_power": "Výkon, který nabíječka hlásí, i když se auto nenabíjí"
+        }
+      },
+      "planning": {
+        "title": "Plánování",
+        "description": "Peníze jsou v měně cen.",
+        "data": {
+          "charge_levels": "Nabíjecí výkony (kW)",
+          "allow_hold": "Povolit držení",
+          "load_margin": "Bezpečnostní rezerva na den",
+          "min_saving": "Minimální úspora",
+          "switch_cost": "Cena za změnu",
+          "wear_cost": "Opotřebení baterie na kWh",
+          "base_temperature": "Mez vytápění",
+          "max_load": "Nejvyšší možná spotřeba"
+        },
+        "data_description": {
+          "charge_levels": "Oddělené čárkou, s desetinnou tečkou, například 2.5, 5, 7.4",
+          "allow_hold": "Plán smí šetřit baterii na později. Má smysl, jen pokud to střídač umí.",
+          "load_margin": "Přičte se k předpovědi spotřeby",
+          "min_saving": "Při nižší úspoře plán nenabíjí. V měně cen.",
+          "switch_cost": "Vyšší hodnota znamená méně delších bloků nabíjení",
+          "base_temperature": "Pod touto venkovní teplotou spotřeba roste",
+          "max_load": "Hodiny s vyšším průměrným výkonem se berou jako chybějící"
+        }
+      }
+    },
+    "error": {
+      "no_prices": "V atributech tohoto senzoru nejsou ceny s časem",
+      "no_pv": "Vyberte alespoň jednu předpověď",
+      "battery": "Rezerva musí být nižší než nejvyšší úroveň nabíjení ze sítě",
+      "delay_end": "Vyberte entitu s časem konce",
+      "levels": "Zadejte kladná čísla oddělená čárkou"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Stav",
+        "state": {
+          "ok": "Plán je připraven",
+          "loading": "Načítání",
+          "load_history": "Málo historie spotřeby",
+          "temperature": "Chybí předpověď teploty",
+          "pv_forecast": "Chybí předpověď výroby FVE",
+          "buy_price": "Chybí nákupní cena",
+          "sell_price": "Chybí prodejní cena",
+          "battery_soc": "Chybí stav nabití baterie",
+          "solar_delay": "Stav odloženého nabíjení není znám",
+          "solar_delay_end": "Konec odložení chybí nebo už uplynul",
+          "error": "Chyba, viz protokol"
+        }
+      },
+      "current_action": {
+        "name": "Plánovaná akce",
+        "state": {
+          "normal": "Běžný provoz",
+          "charge": "Nabíjet ze sítě",
+          "hold": "Držet"
+        }
+      },
+      "load_today": {
+        "name": "Očekávaná spotřeba dnes"
+      },
+      "load_tomorrow": {
+        "name": "Očekávaná spotřeba zítra"
+      },
+      "planned_grid_energy": {
+        "name": "Plánované nabíjení ze sítě"
+      },
+      "next_charge_start": {
+        "name": "Začátek dalšího nabíjení"
+      },
+      "next_charge_end": {
+        "name": "Konec dalšího nabíjení"
+      },
+      "next_charge_power": {
+        "name": "Výkon dalšího nabíjení"
+      },
+      "next_charge_target": {
+        "name": "Cíl dalšího nabíjení"
+      },
+      "expected_saving": {
+        "name": "Očekávaná úspora"
+      }
+    }
+  }
+}

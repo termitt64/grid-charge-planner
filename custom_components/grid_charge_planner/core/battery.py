@@ -19,6 +19,8 @@ class Slot:
     pv_kwh: float
     buy: float
     sell: float = 0.0
+    # PV surplus is exported while the state of charge is at or above this level.
+    pv_charge_below: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -95,6 +97,8 @@ def _self_use(
         charged = min(
             -net, battery.capacity_kwh - stored, battery.max_charge_kw * hours
         )
+        if stored >= slot.pv_charge_below * battery.capacity_kwh:
+            charged = 0.0
         charged = max(0.0, charged)
         return stored + charged, _bill(slot, net + charged)
     if hold:

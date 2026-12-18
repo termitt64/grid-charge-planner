@@ -1,0 +1,224 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Inputs",
+        "description": "The planner only reads these entities. It never controls the inverter.",
+        "data": {
+          "load_energy": "House load",
+          "battery_soc": "Battery state of charge",
+          "outdoor_temperature": "Outdoor temperature",
+          "weather": "Weather forecast",
+          "buy_price": "Buy price",
+          "sell_price": "Sell price",
+          "pv_forecast": "Solar forecast"
+        },
+        "data_description": {
+          "load_energy": "Total energy sensor in kWh with long-term statistics",
+          "outdoor_temperature": "Measured temperature with long-term statistics",
+          "weather": "Must provide an hourly forecast",
+          "buy_price": "Sensor whose attributes list the prices by time, including fees",
+          "sell_price": "Optional. Without it, exported energy is worth nothing.",
+          "pv_forecast": "Choose one or more. They are added up, so choose each array only once."
+        }
+      },
+      "battery": {
+        "title": "Battery",
+        "description": "Energy is measured at the battery.",
+        "data": {
+          "capacity": "Capacity",
+          "reserve_soc": "Reserve",
+          "max_grid_soc": "Highest level for grid charging",
+          "max_charge_power": "Maximum charging power",
+          "max_discharge_power": "Maximum discharging power",
+          "charge_efficiency": "Charging efficiency",
+          "discharge_efficiency": "Discharging efficiency"
+        },
+        "data_description": {
+          "reserve_soc": "The plan never discharges below this level",
+          "max_charge_power": "What the battery really reaches, not the rating of the inverter"
+        }
+      },
+      "extras": {
+        "title": "Optional inputs",
+        "description": "Leave empty what you don't have.",
+        "data": {
+          "solar_delay": "Delayed solar charging",
+          "solar_delay_end": "End of the delay",
+          "solar_delay_soc": "Delay ends below",
+          "charger_power": "Car charger power",
+          "charger_behind_meter": "Car charger is behind the house meter",
+          "charger_idle_power": "Idle reading of the charger"
+        },
+        "data_description": {
+          "solar_delay": "While this is on, the plan exports solar surplus instead of charging the battery",
+          "solar_delay_end": "Entity with the end time, for example a date and time helper",
+          "solar_delay_soc": "Below this battery level, solar energy charges the battery again",
+          "charger_power": "Car charging is removed from the load history. Future charging is not predicted.",
+          "charger_behind_meter": "Switch that shows the wiring. Without it or its history, the planner decides from the house load.",
+          "charger_idle_power": "Power the charger reports while no car is charging"
+        }
+      }
+    },
+    "error": {
+      "no_prices": "No prices with a time were found in the attributes of this sensor",
+      "no_pv": "Choose at least one forecast",
+      "battery": "The reserve must be lower than the highest level for grid charging",
+      "delay_end": "Choose the entity with the end time",
+      "levels": "Enter positive numbers separated by commas"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "What do you want to change?",
+        "menu_options": {
+          "inputs": "Inputs",
+          "battery": "Battery",
+          "extras": "Optional inputs",
+          "planning": "Planning"
+        }
+      },
+      "inputs": {
+        "title": "Inputs",
+        "description": "The planner only reads these entities. It never controls the inverter.",
+        "data": {
+          "load_energy": "House load",
+          "battery_soc": "Battery state of charge",
+          "outdoor_temperature": "Outdoor temperature",
+          "weather": "Weather forecast",
+          "buy_price": "Buy price",
+          "sell_price": "Sell price",
+          "pv_forecast": "Solar forecast"
+        },
+        "data_description": {
+          "load_energy": "Total energy sensor in kWh with long-term statistics",
+          "outdoor_temperature": "Measured temperature with long-term statistics",
+          "weather": "Must provide an hourly forecast",
+          "buy_price": "Sensor whose attributes list the prices by time, including fees",
+          "sell_price": "Optional. Without it, exported energy is worth nothing.",
+          "pv_forecast": "Choose one or more. They are added up, so choose each array only once."
+        }
+      },
+      "battery": {
+        "title": "Battery",
+        "description": "Energy is measured at the battery.",
+        "data": {
+          "capacity": "Capacity",
+          "reserve_soc": "Reserve",
+          "max_grid_soc": "Highest level for grid charging",
+          "max_charge_power": "Maximum charging power",
+          "max_discharge_power": "Maximum discharging power",
+          "charge_efficiency": "Charging efficiency",
+          "discharge_efficiency": "Discharging efficiency"
+        },
+        "data_description": {
+          "reserve_soc": "The plan never discharges below this level",
+          "max_charge_power": "What the battery really reaches, not the rating of the inverter"
+        }
+      },
+      "extras": {
+        "title": "Optional inputs",
+        "description": "Leave empty what you don't have.",
+        "data": {
+          "solar_delay": "Delayed solar charging",
+          "solar_delay_end": "End of the delay",
+          "solar_delay_soc": "Delay ends below",
+          "charger_power": "Car charger power",
+          "charger_behind_meter": "Car charger is behind the house meter",
+          "charger_idle_power": "Idle reading of the charger"
+        },
+        "data_description": {
+          "solar_delay": "While this is on, the plan exports solar surplus instead of charging the battery",
+          "solar_delay_end": "Entity with the end time, for example a date and time helper",
+          "solar_delay_soc": "Below this battery level, solar energy charges the battery again",
+          "charger_power": "Car charging is removed from the load history. Future charging is not predicted.",
+          "charger_behind_meter": "Switch that shows the wiring. Without it or its history, the planner decides from the house load.",
+          "charger_idle_power": "Power the charger reports while no car is charging"
+        }
+      },
+      "planning": {
+        "title": "Planning",
+        "description": "Money is in the currency of the prices.",
+        "data": {
+          "charge_levels": "Charging powers (kW)",
+          "allow_hold": "Allow hold",
+          "load_margin": "Safety margin per day",
+          "min_saving": "Minimum saving",
+          "switch_cost": "Cost per change",
+          "wear_cost": "Battery wear per kWh",
+          "base_temperature": "Heating limit",
+          "max_load": "Highest plausible load"
+        },
+        "data_description": {
+          "charge_levels": "Separated by commas, for example 2.5, 5, 7.4",
+          "allow_hold": "Let the plan keep the battery for later. Only useful if the inverter can do it.",
+          "load_margin": "Added to the load forecast",
+          "min_saving": "Below this, the plan does not charge. In the currency of the prices.",
+          "switch_cost": "A higher value gives fewer and longer charge blocks",
+          "base_temperature": "Below this outdoor temperature, the load rises",
+          "max_load": "Hours above this average power count as missing"
+        }
+      }
+    },
+    "error": {
+      "no_prices": "No prices with a time were found in the attributes of this sensor",
+      "no_pv": "Choose at least one forecast",
+      "battery": "The reserve must be lower than the highest level for grid charging",
+      "delay_end": "Choose the entity with the end time",
+      "levels": "Enter positive numbers separated by commas"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "ok": "Plan ready",
+          "loading": "Loading",
+          "load_history": "Not enough load history",
+          "temperature": "Temperature forecast missing",
+          "pv_forecast": "Solar forecast missing",
+          "buy_price": "Buy price missing",
+          "sell_price": "Sell price missing",
+          "battery_soc": "Battery level missing",
+          "solar_delay": "Delayed solar charging unknown",
+          "solar_delay_end": "End of the solar delay missing or past",
+          "error": "Error, see the log"
+        }
+      },
+      "current_action": {
+        "name": "Planned action",
+        "state": {
+          "normal": "Normal",
+          "charge": "Charge from grid",
+          "hold": "Hold"
+        }
+      },
+      "load_today": {
+        "name": "Expected load today"
+      },
+      "load_tomorrow": {
+        "name": "Expected load tomorrow"
+      },
+      "planned_grid_energy": {
+        "name": "Planned grid charging"
+      },
+      "next_charge_start": {
+        "name": "Next charge start"
+      },
+      "next_charge_end": {
+        "name": "Next charge end"
+      },
+      "next_charge_power": {
+        "name": "Next charge power"
+      },
+      "next_charge_target": {
+        "name": "Next charge target"
+      },
+      "expected_saving": {
+        "name": "Expected saving"
+      }
+    }
+  }
+}
