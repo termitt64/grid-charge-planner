@@ -18,12 +18,28 @@ You choose every entity in the setup screens, and can change all settings later 
 | Solar forecast | One or more integrations that offer a forecast to the Energy dashboard. They are added up. |
 | Delayed solar charging (optional) | A switch and an entity with the end time. Until then, solar surplus is planned as export, unless the battery is below a set level. |
 | Car charger (optional) | Power sensor, and a switch that says whether the charger is behind the house meter. Car charging is removed from the load history. Future charging is not predicted. |
+| Measured solar energy (optional) | Energy sensor with long-term statistics. Only used to check the solar forecast. |
 
 ## Sensors
 
-Status, planned action, expected load today and tomorrow, planned grid charging, next charge (start, end, power, target) and expected saving.
+Status, planned action, expected load today and tomorrow, planned grid charging, next charge (start, end, power, target), expected saving, and yesterday's forecast errors.
 
 If an input is missing or stale, there is no plan: the plan sensors are unavailable and *Status* names the input. The plan ends where the first input ends, usually at the last known price. The complete plan is in the diagnostics download.
+
+## Judging the dry run
+
+The planner keeps a record of the last 90 days:
+
+- the load and solar forecast per hour, as last made on the day before
+- the measured load (without car charging) and solar energy per hour
+- the prices and the battery level per quarter hour
+- one plan per day: the first that looks furthest ahead, normally the one made when tomorrow's prices arrive
+
+*Load forecast error yesterday* and *Solar forecast error yesterday* show forecast minus measured energy. A negative load error means that the house used more than expected. The forecast includes the safety margin. The sensors are unknown if an hour is missing.
+
+The diagnostics download contains all records. For each kept plan, `simulation` holds the cost of following it and the cost without grid charging, calculated with the real prices, load and solar energy. Both are simulated from the battery level at the time of the plan. Neither is your actual bill, because a dry run does not charge the battery. This needs the measured solar energy. Plans of consecutive days overlap, so don't add up their savings.
+
+## Short charge blocks
 
 If the plan has many short charge blocks, raise *Cost per change* under *Planning*.
 
@@ -35,6 +51,7 @@ If the plan has many short charge blocks, raise *Cost per change* under *Plannin
 | `custom_components/grid_charge_planner/core/planner.py` | Finds the cheapest plan (dynamic programming) |
 | `custom_components/grid_charge_planner/core/load_model.py` | Forecasts hourly house load from outdoor temperature |
 | `custom_components/grid_charge_planner/core/inputs.py` | Turns prices, forecasts and history into planner slots |
+| `custom_components/grid_charge_planner/core/records.py` | Keeps forecasts and plans to compare them with reality |
 | `custom_components/grid_charge_planner/sources.py` | Reads the inputs from Home Assistant |
 | `custom_components/grid_charge_planner/coordinator.py` | Keeps the plan up to date |
 | `scripts/replay.py` | Replays strategies on exported Home Assistant history |

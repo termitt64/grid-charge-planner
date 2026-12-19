@@ -91,6 +91,7 @@ EXTRAS_SCHEMA = vol.Schema(
             ["input_boolean", "switch", "binary_sensor"]
         ),
         _default(c.CONF_CHARGER_IDLE): _number(0, 10, "kW"),
+        vol.Optional(c.CONF_SOLAR): _entity("sensor", device_class="energy"),
     }
 )
 PLANNING_SCHEMA = vol.Schema(

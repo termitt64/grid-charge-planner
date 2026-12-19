@@ -29,6 +29,7 @@ from .const import (
     CONF_DELAY_END,
     CONF_LOAD,
     CONF_SOC,
+    CONF_SOLAR,
     CONF_TEMPERATURE,
     LOGGER,
 )
@@ -214,12 +215,12 @@ def _read_history(hass: HomeAssistant, options: Mapping[str, Any]) -> History:
         dt_util.get_default_time_zone(),
     ).astimezone(UTC)
     load, temperature = options[CONF_LOAD], options[CONF_TEMPERATURE]
-    charger = options.get(CONF_CHARGER)
+    charger, solar = options.get(CONF_CHARGER), options.get(CONF_SOLAR)
     rows = statistics_during_period(
         hass,
         first - HOUR,
         None,
-        {load, temperature} | ({charger} if charger else set()),
+        {load, temperature, charger, solar} - {None},
         "hour",
         {"energy": "kWh", "power": "kW", "temperature": "°C"},
         {"change", "mean"},
@@ -232,14 +233,18 @@ def _read_history(hass: HomeAssistant, options: Mapping[str, Any]) -> History:
             if row.get(kind) is not None
         }
 
-    loads = series(load, "change")
+    def energy(entity_id: str | None) -> dict[datetime, float]:
+        # After a gap, the first change also contains the missing hours.
+        rows = series(entity_id, "change")
+        return {start: kwh for start, kwh in rows.items() if start - HOUR in rows}
+
     inside = options.get(CONF_CHARGER_INSIDE)
     return History(
-        # After a gap, the first change also contains the missing hours.
-        {start: kwh for start, kwh in loads.items() if start - HOUR in loads},
+        energy(load),
         series(temperature, "mean"),
         series(charger, "mean"),
         _hours_off(hass, inside, first) if charger and inside else frozenset(),
+        energy(solar),
     )
 
 

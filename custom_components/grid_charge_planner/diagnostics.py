@@ -14,11 +14,12 @@ if TYPE_CHECKING:
 
 
 async def async_get_config_entry_diagnostics(
-    _hass: HomeAssistant, entry: PlannerConfigEntry
+    hass: HomeAssistant, entry: PlannerConfigEntry
 ) -> dict[str, Any]:
-    """Return everything needed to understand a plan."""
+    """Return everything needed to understand a plan and to judge past ones."""
     coordinator = entry.runtime_data
     data = coordinator.data
+    records = coordinator.records
     return {
         "options": dict(entry.options),
         "status": data.status,
@@ -29,4 +30,6 @@ async def async_get_config_entry_diagnostics(
         "load": {day.isoformat(): hours for day, hours in data.load.items()},
         "slots": [asdict(slot) for slot in data.slots],
         "plan": data.plan and asdict(data.plan),
+        # Costs in "simulation" are calculated. They are not the actual bill.
+        "records": records and await hass.async_add_executor_job(records.export),
     }

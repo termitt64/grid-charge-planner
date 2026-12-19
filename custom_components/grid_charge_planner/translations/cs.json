@@ -48,7 +48,8 @@
           "solar_delay_soc": "Odložení končí pod úrovní",
           "charger_power": "Výkon nabíječky auta",
           "charger_behind_meter": "Nabíječka auta je za měřením domu",
-          "charger_idle_power": "Klidová hodnota nabíječky"
+          "charger_idle_power": "Klidová hodnota nabíječky",
+          "solar_energy": "Změřená výroba FVE"
         },
         "data_description": {
           "solar_delay": "Když je zapnuto, plán posílá přebytky do sítě místo do baterie",
@@ -56,7 +57,8 @@
           "solar_delay_soc": "Pod touto úrovní baterie ji slunce opět nabíjí",
           "charger_power": "Nabíjení auta se odečte z historie spotřeby. Budoucí nabíjení se nepředpovídá.",
           "charger_behind_meter": "Přepínač, který ukazuje zapojení. Bez něj nebo jeho historie plánovač rozhodne podle spotřeby domu.",
-          "charger_idle_power": "Výkon, který nabíječka hlásí, i když se auto nenabíjí"
+          "charger_idle_power": "Výkon, který nabíječka hlásí, i když se auto nenabíjí",
+          "solar_energy": "Celkový senzor energie v kWh. Slouží jen ke kontrole předpovědi výroby."
         }
       }
     },
@@ -126,7 +128,8 @@
           "solar_delay_soc": "Odložení končí pod úrovní",
           "charger_power": "Výkon nabíječky auta",
           "charger_behind_meter": "Nabíječka auta je za měřením domu",
-          "charger_idle_power": "Klidová hodnota nabíječky"
+          "charger_idle_power": "Klidová hodnota nabíječky",
+          "solar_energy": "Změřená výroba FVE"
         },
         "data_description": {
           "solar_delay": "Když je zapnuto, plán posílá přebytky do sítě místo do baterie",
@@ -134,7 +137,8 @@
           "solar_delay_soc": "Pod touto úrovní baterie ji slunce opět nabíjí",
           "charger_power": "Nabíjení auta se odečte z historie spotřeby. Budoucí nabíjení se nepředpovídá.",
           "charger_behind_meter": "Přepínač, který ukazuje zapojení. Bez něj nebo jeho historie plánovač rozhodne podle spotřeby domu.",
-          "charger_idle_power": "Výkon, který nabíječka hlásí, i když se auto nenabíjí"
+          "charger_idle_power": "Výkon, který nabíječka hlásí, i když se auto nenabíjí",
+          "solar_energy": "Celkový senzor energie v kWh. Slouží jen ke kontrole předpovědi výroby."
         }
       },
       "planning": {
@@ -218,6 +222,12 @@
       },
       "expected_saving": {
         "name": "Očekávaná úspora"
+      },
+      "load_error_yesterday": {
+        "name": "Chyba předpovědi spotřeby včera"
+      },
+      "solar_error_yesterday": {
+        "name": "Chyba předpovědi výroby včera"
       }
     }
   }

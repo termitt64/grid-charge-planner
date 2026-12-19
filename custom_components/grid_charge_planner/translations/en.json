@@ -48,7 +48,8 @@
           "solar_delay_soc": "Delay ends below",
           "charger_power": "Car charger power",
           "charger_behind_meter": "Car charger is behind the house meter",
-          "charger_idle_power": "Idle reading of the charger"
+          "charger_idle_power": "Idle reading of the charger",
+          "solar_energy": "Measured solar energy"
         },
         "data_description": {
           "solar_delay": "While this is on, the plan exports solar surplus instead of charging the battery",
@@ -56,7 +57,8 @@
           "solar_delay_soc": "Below this battery level, solar energy charges the battery again",
           "charger_power": "Car charging is removed from the load history. Future charging is not predicted.",
           "charger_behind_meter": "Switch that shows the wiring. Without it or its history, the planner decides from the house load.",
-          "charger_idle_power": "Power the charger reports while no car is charging"
+          "charger_idle_power": "Power the charger reports while no car is charging",
+          "solar_energy": "Total energy sensor in kWh. Only used to check the solar forecast."
         }
       }
     },
@@ -126,7 +128,8 @@
           "solar_delay_soc": "Delay ends below",
           "charger_power": "Car charger power",
           "charger_behind_meter": "Car charger is behind the house meter",
-          "charger_idle_power": "Idle reading of the charger"
+          "charger_idle_power": "Idle reading of the charger",
+          "solar_energy": "Measured solar energy"
         },
         "data_description": {
           "solar_delay": "While this is on, the plan exports solar surplus instead of charging the battery",
@@ -134,7 +137,8 @@
           "solar_delay_soc": "Below this battery level, solar energy charges the battery again",
           "charger_power": "Car charging is removed from the load history. Future charging is not predicted.",
           "charger_behind_meter": "Switch that shows the wiring. Without it or its history, the planner decides from the house load.",
-          "charger_idle_power": "Power the charger reports while no car is charging"
+          "charger_idle_power": "Power the charger reports while no car is charging",
+          "solar_energy": "Total energy sensor in kWh. Only used to check the solar forecast."
         }
       },
       "planning": {
@@ -218,6 +222,12 @@
       },
       "expected_saving": {
         "name": "Expected saving"
+      },
+      "load_error_yesterday": {
+        "name": "Load forecast error yesterday"
+      },
+      "solar_error_yesterday": {
+        "name": "Solar forecast error yesterday"
       }
     }
   }

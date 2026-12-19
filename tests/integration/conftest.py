@@ -83,23 +83,27 @@ class House:
             }
         }
 
-    async def add_history(self, days=20, charger=None):
+    async def add_history(self, days=20, charger=None, last_day=1.0):
         start = dt_util.as_utc(self.midnight) - timedelta(days=days)
         total = 0.0
-        series = {"load": [], "outdoor": [], "charger": []}
+        solar = 0.0
+        series = {"load": [], "outdoor": [], "charger": [], "solar": []}
         for i in range(days * 24):
             hour = start + i * HOUR
             extra = (charger or {}).get(i, 0.0)
-            total += 1.0 + extra
+            total += (last_day if i >= (days - 1) * 24 else 1.0) + extra
+            solar += 0.05
             series["load"].append({"start": hour, "state": total, "sum": total})
+            series["solar"].append({"start": hour, "state": solar, "sum": solar})
             series["outdoor"].append({"start": hour, "mean": 5.0 + i // 24 % 3})
             series["charger"].append({"start": hour, "mean": 1500 + 1000 * extra})
         for name, unit, unit_class in (
             ("load", "kWh", "energy"),
             ("outdoor", "°C", "temperature"),
             ("charger", "W", "power"),
+            ("solar", "kWh", "energy"),
         ):
-            is_sum = name == "load"
+            is_sum = unit_class == "energy"
             mean = StatisticMeanType.NONE if is_sum else StatisticMeanType.ARITHMETIC
             async_import_statistics(
                 self.hass,

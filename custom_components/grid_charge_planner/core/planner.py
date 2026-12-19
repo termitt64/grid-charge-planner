@@ -101,6 +101,11 @@ class Planner:
             battery, self._slots, self._actions, options, self._end_value
         )
 
+    @property
+    def end_value(self) -> float:
+        """Return the value per kWh of energy left after the last slot."""
+        return self._end_value
+
     def plan(self, soc: float, first: int = 0, current: Action = NORMAL) -> Plan:
         """
         Return the cheapest plan from slot number first, starting at soc (0..1).

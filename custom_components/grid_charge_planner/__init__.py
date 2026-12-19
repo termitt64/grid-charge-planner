@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from homeassistant.const import Platform
 
-from .coordinator import PlannerConfigEntry, PlannerCoordinator
+from .coordinator import PlannerConfigEntry, PlannerCoordinator, records_store
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -29,4 +29,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlannerConfigEntry) -> b
 
 async def async_unload_entry(hass: HomeAssistant, entry: PlannerConfigEntry) -> bool:
     """Unload the planner."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
+    await entry.runtime_data.async_save_records()
+    return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: PlannerConfigEntry) -> None:
+    """Delete the records together with the planner."""
+    await records_store(hass, entry.entry_id).async_remove()

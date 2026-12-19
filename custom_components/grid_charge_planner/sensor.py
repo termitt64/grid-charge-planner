@@ -10,13 +10,14 @@ from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
     SensorEntityDescription,
+    SensorStateClass,
 )
 from homeassistant.const import PERCENTAGE, UnitOfEnergy, UnitOfPower
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, STATUSES
+from .const import CONF_SOLAR, DOMAIN, STATUSES
 from .sources import PERCENT
 
 if TYPE_CHECKING:
@@ -29,6 +30,7 @@ if TYPE_CHECKING:
 
     from .coordinator import PlannerConfigEntry, PlannerCoordinator, PlannerData
     from .core.planner import ChargeBlock
+    from .core.records import Comparison
 
 PARALLEL_UPDATES = 0
 
@@ -43,6 +45,7 @@ class PlannerSensorDescription(SensorEntityDescription):
     attributes: Callable[[PlannerCoordinator], dict[str, Any]] | None = None
     needs_plan: bool = True
     money: bool = False
+    requires: str | None = None
 
 
 def _load(days: int) -> Callable[[PlannerCoordinator], Value]:
@@ -63,6 +66,38 @@ def _load_attributes(days: int) -> Callable[[PlannerCoordinator], dict[str, Any]
 
 def _load_hours(data: PlannerData, days: int) -> tuple[float, ...] | None:
     return data.load.get(dt_util.now().date() + timedelta(days=days))
+
+
+def _yesterday(coordinator: PlannerCoordinator, name: str) -> Comparison | None:
+    if coordinator.records is None:
+        return None
+    day = dt_util.now().date() - timedelta(days=1)
+    return coordinator.records.comparison(day, name)
+
+
+def _error(name: str) -> Callable[[PlannerCoordinator], Value]:
+    def value(coordinator: PlannerCoordinator) -> Value:
+        result = _yesterday(coordinator, name)
+        if result is None or result.error is None:
+            return None
+        return round(result.error, 2)
+
+    return value
+
+
+def _error_attributes(name: str) -> Callable[[PlannerCoordinator], dict[str, Any]]:
+    def attributes(coordinator: PlannerCoordinator) -> dict[str, Any]:
+        result = _yesterday(coordinator, name)
+        if result is None or result.error is None:
+            return {}
+        return {
+            "forecast": round(sum(result.forecast), 2),
+            "actual": round(sum(result.actual), 2),
+            "hourly_forecast": result.forecast,
+            "hourly_actual": result.actual,
+        }
+
+    return attributes
 
 
 def _block(
@@ -178,6 +213,26 @@ SENSORS = (
         value=lambda c: round(c.data.plan.saving, 2),
         money=True,
     ),
+    # No device class: an energy error can be negative and needs statistics.
+    PlannerSensorDescription(
+        key="load_error_yesterday",
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        value=_error("load"),
+        attributes=_error_attributes("load"),
+        needs_plan=False,
+    ),
+    PlannerSensorDescription(
+        key="solar_error_yesterday",
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        value=_error("solar"),
+        attributes=_error_attributes("solar"),
+        needs_plan=False,
+        requires=CONF_SOLAR,
+    ),
 )
 
 
@@ -187,7 +242,11 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Create the sensors."""
-    async_add_entities(PlannerSensor(entry, item) for item in SENSORS)
+    async_add_entities(
+        PlannerSensor(entry, item)
+        for item in SENSORS
+        if item.requires is None or entry.options.get(item.requires)
+    )
 
 
 class PlannerSensor(CoordinatorEntity["PlannerCoordinator"], SensorEntity):
@@ -195,7 +254,9 @@ class PlannerSensor(CoordinatorEntity["PlannerCoordinator"], SensorEntity):
 
     entity_description: PlannerSensorDescription
     _attr_has_entity_name = True
-    _unrecorded_attributes = frozenset({"blocks", "hourly"})
+    _unrecorded_attributes = frozenset(
+        {"blocks", "hourly", "hourly_forecast", "hourly_actual"}
+    )
 
     def __init__(
         self, entry: PlannerConfigEntry, description: PlannerSensorDescription

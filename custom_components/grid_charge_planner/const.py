@@ -33,6 +33,7 @@ CONF_DELAY_SOC: Final = "solar_delay_soc"
 CONF_CHARGER: Final = "charger_power"
 CONF_CHARGER_INSIDE: Final = "charger_behind_meter"
 CONF_CHARGER_IDLE: Final = "charger_idle_power"
+CONF_SOLAR: Final = "solar_energy"
 
 # Planning
 CONF_LEVELS: Final = "charge_levels"

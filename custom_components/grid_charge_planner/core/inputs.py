@@ -38,6 +38,7 @@ class History:
     charger_kw: Mapping[datetime, float] = field(default_factory=dict)
     # Hours in which the car charger was certainly not behind the house meter.
     charger_outside: frozenset[datetime] = frozenset()
+    solar_kwh: Mapping[datetime, float] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -137,6 +138,21 @@ def remove_charger(
     return max(0.0, load_kwh - energy)
 
 
+def clean_load(
+    history: History, start: datetime, *, idle_kw: float, max_load_kw: float
+) -> float | None:
+    """Return the load of an hour without car charging, None if implausible."""
+    load = history.load_kwh.get(start)
+    if load is None or not 0 <= load < max_load_kw:
+        return None
+    return remove_charger(
+        load,
+        history.charger_kw.get(start, 0.0),
+        idle_kw,
+        outside=start in history.charger_outside,
+    )
+
+
 def build_days(
     history: History,
     tz: tzinfo,
@@ -147,18 +163,14 @@ def build_days(
 ) -> list[DayLoad]:
     """Return all past days, oldest first. Implausible loads count as missing."""
     days: dict[date, tuple[list[float | None], list[float]]] = {}
-    for start, load in history.load_kwh.items():
+    for start in history.load_kwh:
         local = start.astimezone(tz)
         if local.date() >= today:
             continue
         loads, temperatures = days.setdefault(local.date(), ([None] * HOURS, []))
-        if 0 <= load < max_load_kw:
-            loads[local.hour] = remove_charger(
-                load,
-                history.charger_kw.get(start, 0.0),
-                idle_kw,
-                outside=start in history.charger_outside,
-            )
+        load = clean_load(history, start, idle_kw=idle_kw, max_load_kw=max_load_kw)
+        if load is not None:
+            loads[local.hour] = load
         if start in history.temperature:
             temperatures.append(history.temperature[start])
     return [
