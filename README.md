@@ -13,7 +13,7 @@ You choose every entity in the setup screens, and can change all settings later 
 | House load | Energy sensor with long-term statistics, at least 14 complete days |
 | Outdoor temperature | Sensor with long-term statistics |
 | Weather forecast | Weather entity with an hourly forecast |
-| Battery state of charge | Sensor in %, reported at least every 3 hours |
+| Battery state of charge | Sensor in %. It may stay unchanged as long as other entities of the same device keep reporting. After 3 hours of silence from all of them, or 24 hours for a sensor without such entities, it counts as stale. |
 | Buy price, sell price (optional) | Sensor whose attributes map ISO timestamps to prices, as `cz_energy_spot_prices` does. Hourly or 15 minutes. |
 | Solar forecast | One or more integrations that offer a forecast to the Energy dashboard. They are added up. |
 | Delayed solar charging (optional) | A switch and an entity with the end time. Until then, solar surplus is planned as export, unless the battery is below a set level. |
@@ -23,6 +23,14 @@ You choose every entity in the setup screens, and can change all settings later 
 ## Sensors
 
 Status, planned action, expected load today and tomorrow, planned grid charging, next charge (start, end, power, target), expected saving, and yesterday's forecast errors.
+
+*Status* tells you whether there is a plan:
+
+| Status | Next charge sensors |
+|---|---|
+| Charge planned | Start, end, power and target |
+| No charge planned: the plan is valid, charging just isn't worth it | Power is 0 kW, the others are *unknown* |
+| Anything else: no plan, for the reason shown | *Unavailable* |
 
 If an input is missing or stale, there is no plan: the plan sensors are unavailable and *Status* names the input. The plan ends where the first input ends, usually at the last known price. The complete plan is in the diagnostics download.
 

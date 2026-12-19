@@ -178,7 +178,8 @@
       "status": {
         "name": "Stav",
         "state": {
-          "ok": "Plán je připraven",
+          "ok": "Nabíjení je v plánu",
+          "no_charge": "Nabíjení není v plánu",
           "loading": "Načítání",
           "load_history": "Málo historie spotřeby",
           "temperature": "Chybí předpověď teploty",

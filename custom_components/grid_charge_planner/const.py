@@ -62,12 +62,14 @@ DEFAULTS: Final = {
     CONF_MAX_LOAD: 20.0,
 }
 
-# Planner status. Everything except OK means that there is no plan.
+# Planner status. Except for the first two, there is no plan.
 STATUS_OK: Final = "ok"
+STATUS_NO_CHARGE: Final = "no_charge"
 STATUS_LOADING: Final = "loading"
 STATUS_ERROR: Final = "error"
 STATUSES: Final = [
     STATUS_OK,
+    STATUS_NO_CHARGE,
     STATUS_LOADING,
     "load_history",
     "temperature",

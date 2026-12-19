@@ -95,9 +95,7 @@ async def test_missing_input_removes_the_plan(house, freezer, entity_id, status)
 async def test_old_values_are_not_used(house, freezer):
     await house.add_history()
     await house.set_up()
-    await move(house, freezer, 4 * HOUR)
-    assert house.state("status").state == "battery_soc"
-    await move(house, freezer, 21 * HOUR)
+    await move(house, freezer, 25 * HOUR)
     house.set_soc("40")
     await move(house, freezer, timedelta(minutes=15))
     assert house.state("status").state == "buy_price"

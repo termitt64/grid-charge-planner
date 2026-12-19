@@ -178,7 +178,8 @@
       "status": {
         "name": "Status",
         "state": {
-          "ok": "Plan ready",
+          "ok": "Charge planned",
+          "no_charge": "No charge planned",
           "loading": "Loading",
           "load_history": "Not enough load history",
           "temperature": "Temperature forecast missing",

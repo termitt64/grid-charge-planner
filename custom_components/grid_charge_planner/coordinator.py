@@ -47,6 +47,7 @@ from .const import (
     LOGGER,
     STATUS_ERROR,
     STATUS_LOADING,
+    STATUS_NO_CHARGE,
     STATUS_OK,
 )
 from .core.battery import NORMAL, Battery
@@ -383,7 +384,7 @@ class PlannerCoordinator(DataUpdateCoordinator[PlannerData]):
         )
         return replace(
             data,
-            status=STATUS_OK,
+            status=STATUS_OK if plan.blocks else STATUS_NO_CHARGE,
             plan=plan,
             slots=slots,
             limited_by=horizon.limited_by,

@@ -18,6 +18,7 @@ from homeassistant.const import (
     UnitOfTemperature,
 )
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import IntegrationNotFound, async_get_integration
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import TemperatureConverter
@@ -45,7 +46,10 @@ if TYPE_CHECKING:
     from .core.inputs import Lookup
 
 HISTORY_DAYS = 100
+# How long the source of the battery level may be silent.
 MAX_SOC_AGE = timedelta(hours=3)
+# The same without other entities to tell silence from an unchanged level.
+MAX_SOC_AGE_ALONE = timedelta(hours=24)
 # The delay is usually switched off at its end time, so allow a short overlap.
 DELAY_GRACE = timedelta(minutes=15)
 PERCENT = 100
@@ -86,10 +90,33 @@ def read_soc(hass: HomeAssistant, entity_id: str) -> float:
         soc = float(state.state) / PERCENT
     except (AttributeError, ValueError) as err:
         raise InputError(CONF_SOC) from err
-    fresh = dt_util.utcnow() - state.last_reported <= MAX_SOC_AGE
-    if not (0 <= soc <= 1 and fresh):
+    if not (0 <= soc <= 1 and _source_alive(hass, state)):
         raise InputError(CONF_SOC)
     return soc
+
+
+def _source_alive(hass: HomeAssistant, state: State) -> bool:
+    """
+    Return whether the source of a state still reports.
+
+    Some integrations do not report an unchanged value again. Then other entities
+    of the same device and integration show that the connection works.
+    """
+    registry = er.async_get(hass)
+    entry = registry.async_get(state.entity_id)
+    siblings = []
+    if entry is not None and entry.device_id is not None:
+        siblings = [
+            sibling
+            for other in er.async_entries_for_device(registry, entry.device_id)
+            if other.entity_id != entry.entity_id
+            and other.config_entry_id == entry.config_entry_id
+            and other.platform == entry.platform
+            and (sibling := hass.states.get(other.entity_id)) is not None
+        ]
+    reported = [state, *filter(usable, siblings)]
+    age = dt_util.utcnow() - max(item.last_reported for item in reported)
+    return age <= (MAX_SOC_AGE if siblings else MAX_SOC_AGE_ALONE)
 
 
 def read_delay_end(

@@ -101,11 +101,11 @@ def _error_attributes(name: str) -> Callable[[PlannerCoordinator], dict[str, Any
 
 
 def _block(
-    read: Callable[[ChargeBlock], Value],
+    read: Callable[[ChargeBlock], Value], otherwise: Value = None
 ) -> Callable[[PlannerCoordinator], Value]:
     def value(coordinator: PlannerCoordinator) -> Value:
         blocks = coordinator.data.plan.blocks
-        return read(blocks[0]) if blocks else None
+        return read(blocks[0]) if blocks else otherwise
 
     return value
 
@@ -200,7 +200,7 @@ SENSORS = (
         key="next_charge_power",
         native_unit_of_measurement=UnitOfPower.KILO_WATT,
         device_class=SensorDeviceClass.POWER,
-        value=_block(lambda block: block.charge_kw),
+        value=_block(lambda block: block.charge_kw, otherwise=0),
     ),
     PlannerSensorDescription(
         key="next_charge_target",
