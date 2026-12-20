@@ -77,7 +77,6 @@ async def test_follows_the_plan_without_solving_again(house, freezer):
         ("sensor.buy", "buy_price"),
         ("sensor.sell", "sell_price"),
         ("sensor.soc", "battery_soc"),
-        ("weather.home", "temperature"),
     ],
 )
 async def test_missing_input_removes_the_plan(house, freezer, entity_id, status):

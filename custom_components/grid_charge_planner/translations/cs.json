@@ -8,7 +8,7 @@
           "load_energy": "Spotřeba domu",
           "battery_soc": "Stav nabití baterie",
           "outdoor_temperature": "Venkovní teplota",
-          "weather": "Předpověď počasí",
+          "weather": "Předpovědi počasí",
           "buy_price": "Nákupní cena",
           "sell_price": "Prodejní cena",
           "pv_forecast": "Předpověď výroby FVE"
@@ -16,7 +16,7 @@
         "data_description": {
           "load_energy": "Celkový senzor energie v kWh s dlouhodobými statistikami",
           "outdoor_temperature": "Měřená teplota s dlouhodobými statistikami",
-          "weather": "Musí poskytovat hodinovou předpověď",
+          "weather": "Nechte prázdné, pokud se má použít průměr všech entit počasí s hodinovou předpovědí. Home Assistant nepozná, pro které místo platí: pokud jsou některé pro jiné místo, vyberte správné ručně.",
           "buy_price": "Senzor, jehož atributy obsahují ceny podle času, včetně poplatků",
           "sell_price": "Volitelné. Bez ní má dodaná energie nulovou hodnotu.",
           "pv_forecast": "Vyberte jednu nebo více. Sčítají se, proto každé pole panelů vyberte jen jednou."
@@ -65,6 +65,7 @@
     "error": {
       "no_prices": "V atributech tohoto senzoru nejsou ceny s časem",
       "no_pv": "Vyberte alespoň jednu předpověď",
+      "no_weather_forecast": "Nepodařilo se získat hodinovou předpověď počasí. Přidejte integraci počasí s hodinovou předpovědí, vyberte jinou entitu, nebo to zkuste později.",
       "battery": "Rezerva musí být nižší než nejvyšší úroveň nabíjení ze sítě",
       "delay_end": "Vyberte entitu s časem konce",
       "levels": "Zadejte kladná čísla oddělená čárkou"
@@ -88,7 +89,7 @@
           "load_energy": "Spotřeba domu",
           "battery_soc": "Stav nabití baterie",
           "outdoor_temperature": "Venkovní teplota",
-          "weather": "Předpověď počasí",
+          "weather": "Předpovědi počasí",
           "buy_price": "Nákupní cena",
           "sell_price": "Prodejní cena",
           "pv_forecast": "Předpověď výroby FVE"
@@ -96,7 +97,7 @@
         "data_description": {
           "load_energy": "Celkový senzor energie v kWh s dlouhodobými statistikami",
           "outdoor_temperature": "Měřená teplota s dlouhodobými statistikami",
-          "weather": "Musí poskytovat hodinovou předpověď",
+          "weather": "Nechte prázdné, pokud se má použít průměr všech entit počasí s hodinovou předpovědí. Home Assistant nepozná, pro které místo platí: pokud jsou některé pro jiné místo, vyberte správné ručně.",
           "buy_price": "Senzor, jehož atributy obsahují ceny podle času, včetně poplatků",
           "sell_price": "Volitelné. Bez ní má dodaná energie nulovou hodnotu.",
           "pv_forecast": "Vyberte jednu nebo více. Sčítají se, proto každé pole panelů vyberte jen jednou."
@@ -168,6 +169,7 @@
     "error": {
       "no_prices": "V atributech tohoto senzoru nejsou ceny s časem",
       "no_pv": "Vyberte alespoň jednu předpověď",
+      "no_weather_forecast": "Nepodařilo se získat hodinovou předpověď počasí. Přidejte integraci počasí s hodinovou předpovědí, vyberte jinou entitu, nebo to zkuste později.",
       "battery": "Rezerva musí být nižší než nejvyšší úroveň nabíjení ze sítě",
       "delay_end": "Vyberte entitu s časem konce",
       "levels": "Zadejte kladná čísla oddělená čárkou"
@@ -230,6 +232,12 @@
       "solar_error_yesterday": {
         "name": "Chyba předpovědi výroby včera"
       }
+    }
+  },
+  "issues": {
+    "no_weather_forecast": {
+      "title": "Pro plán nabíjení chybí předpověď počasí",
+      "description": "Žádná z entit počasí, které Grid Charge Planner používá, nejméně hodinu nedodala hodinovou předpověď. Poslední předpověď se použije nejdéle 12 hodin. Potom nebude žádný plán.\n\nZkontrolujte, zda vaše integrace počasí funguje. Můžete také přidat další s hodinovou předpovědí nebo vybrat jiné entity v nabídce *Nastavit* > *Vstupy*.\n\nTato zpráva zmizí, jakmile předpověď dorazí."
     }
   }
 }

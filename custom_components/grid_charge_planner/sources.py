@@ -15,13 +15,10 @@ from homeassistant.const import (
     STATE_ON,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
-    UnitOfTemperature,
 )
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import IntegrationNotFound, async_get_integration
 from homeassistant.util import dt as dt_util
-from homeassistant.util.unit_conversion import TemperatureConverter
 
 from .const import (
     CONF_CHARGER,
@@ -151,36 +148,6 @@ def _parse_end(value: str, now: datetime) -> datetime | None:
         if end >= now - DELAY_GRACE:
             return end.astimezone(UTC)
     return None
-
-
-async def async_read_weather(
-    hass: HomeAssistant, entity_id: str
-) -> dict[datetime, float]:
-    """Return the hourly temperature forecast in °C."""
-    state = hass.states.get(entity_id)
-    if state is None or state.state == STATE_UNAVAILABLE:
-        return {}
-    try:
-        response = await hass.services.async_call(
-            "weather",
-            "get_forecasts",
-            {"entity_id": entity_id, "type": "hourly"},
-            blocking=True,
-            return_response=True,
-        )
-    except HomeAssistantError as err:
-        LOGGER.debug("No forecast from %s: %s", entity_id, err)
-        return {}
-    unit = state.attributes.get("temperature_unit", UnitOfTemperature.CELSIUS)
-    result = {}
-    for item in (response or {}).get(entity_id, {}).get("forecast") or []:
-        start = dt_util.parse_datetime(str(item.get("datetime")))
-        value = item.get("temperature")
-        if start is not None and value is not None:
-            result[floor_hour(dt_util.as_utc(start))] = TemperatureConverter.convert(
-                value, unit, UnitOfTemperature.CELSIUS
-            )
-    return result
 
 
 async def _async_solar_platform(

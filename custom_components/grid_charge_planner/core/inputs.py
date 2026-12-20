@@ -182,6 +182,17 @@ def build_days(
     ]
 
 
+def merge_forecasts(
+    sources: Iterable[Mapping[datetime, float]],
+) -> dict[datetime, float]:
+    """Return the mean per hour over the sources that know the hour."""
+    values: dict[datetime, list[float]] = {}
+    for source in sources:
+        for hour, value in source.items():
+            values.setdefault(hour, []).append(value)
+    return {hour: fmean(items) for hour, items in sorted(values.items())}
+
+
 def day_temperature(
     day: date,
     tz: tzinfo,

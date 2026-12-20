@@ -9,7 +9,8 @@ from typing import TYPE_CHECKING
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import callback
 from homeassistant.helpers.event import (
-    async_track_state_change_event,
+    TrackStates,
+    async_track_state_change_filtered,
     async_track_time_change,
 )
 from homeassistant.helpers.start import async_at_started
@@ -41,7 +42,6 @@ from .const import (
     CONF_SOC,
     CONF_SWITCH_COST,
     CONF_WEAR_COST,
-    CONF_WEATHER,
     DEFAULTS,
     DOMAIN,
     LOGGER,
@@ -61,13 +61,13 @@ from .sources import (
     InputError,
     async_read_history,
     async_read_pv,
-    async_read_weather,
     price_unit,
     read_delay_end,
     read_prices,
     read_soc,
     usable,
 )
+from .weather import WEATHER, WeatherForecasts, selected_weather
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -152,6 +152,7 @@ class PlannerCoordinator(DataUpdateCoordinator[PlannerData]):
         # None until loaded, and if loading failed: then the file stays untouched.
         self.records: Records | None = None
         self._store = records_store(hass, entry.entry_id)
+        self.weather = WeatherForecasts(hass, options)
         self._history: History | None = None
         self._planner: Planner | None = None
         self._solved: tuple[Slot, ...] = ()
@@ -171,19 +172,30 @@ class PlannerCoordinator(DataUpdateCoordinator[PlannerData]):
         await self._async_load_records()
         await self._async_load_history()
         add = self.config_entry.async_on_unload
-        watched = [
+        weather = selected_weather(self.options)
+        watched = {
             self.options[key]
             for key in (
                 CONF_BUY,
                 CONF_SELL,
                 CONF_SOC,
-                CONF_WEATHER,
                 CONF_DELAY,
                 CONF_DELAY_END,
             )
             if self.options.get(key)
-        ]
-        add(async_track_state_change_event(self.hass, watched, self._input_changed))
+        }
+        # Without a selection, weather entities that appear later count too.
+        states = TrackStates(
+            all_states=False,
+            entities=watched | set(weather),
+            domains=set() if weather else {WEATHER},
+        )
+        add(
+            async_track_state_change_filtered(
+                self.hass, states, self._input_changed
+            ).async_remove
+        )
+        add(self.weather.clear_issue)
         add(
             async_track_time_change(
                 self.hass, self._async_tick, minute=range(0, 60, 15), second=5
@@ -321,7 +333,7 @@ class PlannerCoordinator(DataUpdateCoordinator[PlannerData]):
 
     async def _async_forecast_load(self) -> dict[date, tuple[float, ...] | None]:
         tz = dt_util.get_default_time_zone()
-        weather = await async_read_weather(self.hass, self.options[CONF_WEATHER])
+        weather = await self.weather.async_update()
         today = dt_util.now().date()
         return {
             day: predict_day(

@@ -62,6 +62,9 @@ DEFAULTS: Final = {
     CONF_MAX_LOAD: 20.0,
 }
 
+# Repair issue
+ISSUE_NO_WEATHER: Final = "no_weather_forecast"
+
 # Planner status. Except for the first two, there is no plan.
 STATUS_OK: Final = "ok"
 STATUS_NO_CHARGE: Final = "no_charge"

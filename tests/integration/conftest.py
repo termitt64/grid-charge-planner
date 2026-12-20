@@ -1,5 +1,6 @@
 """A simulated Home Assistant with made-up data."""
 
+import asyncio
 from datetime import timedelta
 
 import pytest
@@ -7,6 +8,7 @@ from homeassistant.components.recorder.models import StatisticMeanType
 from homeassistant.components.recorder.statistics import async_import_statistics
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import SupportsResponse
+from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -47,7 +49,7 @@ class House:
     def __init__(self, hass):
         self.hass = hass
         self.midnight = dt_util.start_of_local_day()
-        self.temperature = 6.0
+        self.weather = {}
         self.pv = {
             (self.midnight + timedelta(days=d, hours=h)).isoformat(): 100
             for d in (0, 1)
@@ -70,18 +72,25 @@ class House:
     def state(self, name):
         return self.hass.states.get(f"sensor.grid_charge_planner_{name}")
 
-    async def forecasts(self, _call):
-        return {
-            "weather.home": {
-                "forecast": [
-                    {
-                        "datetime": (self.midnight + i * HOUR).isoformat(),
-                        "temperature": self.temperature,
-                    }
-                    for i in range(48)
-                ]
-            }
+    def add_weather(self, name, temperature=6.0, hours=range(48), unit="°C"):
+        """Add a source. Its behaviour can be changed later in self.weather."""
+        entity_id = f"weather.{name}"
+        self.weather[entity_id] = {
+            (self.midnight + i * HOUR).isoformat(): temperature for i in hours
         }
+        attributes = {"temperature_unit": unit, "supported_features": 2}
+        self.hass.states.async_set(entity_id, "sunny", attributes)
+        return entity_id
+
+    async def forecasts(self, call):
+        (entity_id,) = call.data["entity_id"]
+        source = self.weather[entity_id]
+        if isinstance(source, Exception):
+            raise source
+        if source == "hang":
+            await asyncio.sleep(3600)
+        items = [{"datetime": t, "temperature": v} for t, v in source.items()]
+        return {entity_id: {"forecast": items}}
 
     async def add_history(self, days=20, charger=None, last_day=1.0):
         start = dt_util.as_utc(self.midnight) - timedelta(days=days)
@@ -162,9 +171,10 @@ async def house(
         "weather",
         "get_forecasts",
         result.forecasts,
+        schema=cv.make_entity_service_schema({"type": str}),
         supports_response=SupportsResponse.ONLY,
     )
-    hass.states.async_set("weather.home", "sunny", {"temperature_unit": "°C"})
+    result.add_weather("home")
     result.set_prices()
     result.set_soc("30")
     return result

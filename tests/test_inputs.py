@@ -11,6 +11,7 @@ from core.inputs import (
     build_horizon,
     day_temperature,
     forecast_day,
+    merge_forecasts,
     parse_prices,
     pv_lookup,
     remove_charger,
@@ -125,6 +126,14 @@ def test_day_temperature_prefers_measurements():
     forecast = hourly(T0 + 6 * HOUR, [10.0] * 18)
     assert day_temperature(DAY, PRAGUE, measured, forecast) == pytest.approx(5)
     assert day_temperature(DAY, PRAGUE, measured, {}) is None
+
+
+def test_merge_forecasts_averages_the_sources_that_know_the_hour():
+    first = hourly(T0, [0.0, 2.0])
+    second = hourly(T0 + HOUR, [4.0, 6.0])
+    assert merge_forecasts([first, second]) == hourly(T0, [0.0, 3.0, 6.0])
+    assert merge_forecasts([first]) == first
+    assert merge_forecasts([]) == {}
 
 
 def test_forecast_day_adds_margin():

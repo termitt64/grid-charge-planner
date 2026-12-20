@@ -12,13 +12,19 @@ You choose every entity in the setup screens, and can change all settings later 
 |---|---|
 | House load | Energy sensor with long-term statistics, at least 14 complete days |
 | Outdoor temperature | Sensor with long-term statistics |
-| Weather forecast | Weather entity with an hourly forecast |
+| Weather forecasts (optional) | Weather entities with an hourly forecast. Leave empty to use all of them. |
 | Battery state of charge | Sensor in %. It may stay unchanged as long as other entities of the same device keep reporting. After 3 hours of silence from all of them, or 24 hours for a sensor without such entities, it counts as stale. |
 | Buy price, sell price (optional) | Sensor whose attributes map ISO timestamps to prices, as `cz_energy_spot_prices` does. Hourly or 15 minutes. |
 | Solar forecast | One or more integrations that offer a forecast to the Energy dashboard. They are added up. |
 | Delayed solar charging (optional) | A switch and an entity with the end time. Until then, solar surplus is planned as export, unless the battery is below a set level. |
 | Car charger (optional) | Power sensor, and a switch that says whether the charger is behind the house meter. Car charging is removed from the load history. Future charging is not predicted. |
 | Measured solar energy (optional) | Energy sensor with long-term statistics. Only used to check the solar forecast. |
+
+### Weather forecasts
+
+The planner averages the temperature per hour over all weather entities it uses. If one fails, the others continue, and its last forecast is still used for up to 12 hours. Home Assistant can't tell which place a weather entity is for, so select the entities by hand if some are for another place.
+
+If no weather entity delivers a forecast for an hour, a repair message appears in Home Assistant. The diagnostics download shows which entities were used and how old their forecasts are.
 
 ## Sensors
 
@@ -61,6 +67,7 @@ If the plan has many short charge blocks, raise *Cost per change* under *Plannin
 | `custom_components/grid_charge_planner/core/inputs.py` | Turns prices, forecasts and history into planner slots |
 | `custom_components/grid_charge_planner/core/records.py` | Keeps forecasts and plans to compare them with reality |
 | `custom_components/grid_charge_planner/sources.py` | Reads the inputs from Home Assistant |
+| `custom_components/grid_charge_planner/weather.py` | Reads and merges the weather forecasts |
 | `custom_components/grid_charge_planner/coordinator.py` | Keeps the plan up to date |
 | `scripts/replay.py` | Replays strategies on exported Home Assistant history |
 | `tests/` | Tests, including a comparison with every possible plan |

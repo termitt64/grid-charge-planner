@@ -16,6 +16,12 @@ from homeassistant.helpers import selector as sel
 from . import const as c
 from .coordinator import battery_from, parse_levels
 from .sources import async_pv_entries, read_prices
+from .weather import (
+    WEATHER,
+    async_fetch_weather,
+    selected_weather,
+    weather_entities,
+)
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
@@ -55,9 +61,16 @@ async def _inputs_schema(hass: HomeAssistant) -> vol.Schema:
             vol.Required(c.CONF_TEMPERATURE): _entity(
                 "sensor", device_class="temperature"
             ),
-            vol.Required(c.CONF_WEATHER): _entity(
-                "weather",
-                supported_features=["weather.WeatherEntityFeature.FORECAST_HOURLY"],
+            vol.Optional(c.CONF_WEATHER): sel.EntitySelector(
+                sel.EntitySelectorConfig(
+                    multiple=True,
+                    filter={
+                        "domain": WEATHER,
+                        "supported_features": [
+                            "weather.WeatherEntityFeature.FORECAST_HOURLY"
+                        ],
+                    },
+                )
             ),
             vol.Required(c.CONF_BUY): _entity("sensor"),
             vol.Optional(c.CONF_SELL): _entity("sensor"),
@@ -108,7 +121,7 @@ PLANNING_SCHEMA = vol.Schema(
 )
 
 
-def _check_inputs(hass: HomeAssistant, values: dict[str, Any]) -> dict[str, str]:
+async def _check_inputs(hass: HomeAssistant, values: dict[str, Any]) -> dict[str, str]:
     errors = {
         key: "no_prices"
         for key in (c.CONF_BUY, c.CONF_SELL)
@@ -116,10 +129,14 @@ def _check_inputs(hass: HomeAssistant, values: dict[str, Any]) -> dict[str, str]
     }
     if not values[c.CONF_PV]:
         errors[c.CONF_PV] = "no_pv"
+    if not await async_fetch_weather(hass, weather_entities(hass, values)):
+        errors[c.CONF_WEATHER] = "no_weather_forecast"
     return errors
 
 
-def _check_battery(_hass: HomeAssistant, values: dict[str, Any]) -> dict[str, str]:
+async def _check_battery(
+    _hass: HomeAssistant, values: dict[str, Any]
+) -> dict[str, str]:
     try:
         battery_from(values)
     except ValueError:
@@ -127,13 +144,15 @@ def _check_battery(_hass: HomeAssistant, values: dict[str, Any]) -> dict[str, st
     return {}
 
 
-def _check_extras(_hass: HomeAssistant, values: dict[str, Any]) -> dict[str, str]:
+async def _check_extras(_hass: HomeAssistant, values: dict[str, Any]) -> dict[str, str]:
     if values.get(c.CONF_DELAY) and not values.get(c.CONF_DELAY_END):
         return {c.CONF_DELAY_END: "delay_end"}
     return {}
 
 
-def _check_planning(_hass: HomeAssistant, values: dict[str, Any]) -> dict[str, str]:
+async def _check_planning(
+    _hass: HomeAssistant, values: dict[str, Any]
+) -> dict[str, str]:
     try:
         parse_levels(values[c.CONF_LEVELS])
     except ValueError:
@@ -197,7 +216,7 @@ class PlannerConfigFlow(ConfigFlow, domain=c.DOMAIN):
     ) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
-            errors = CHECKS[part](self.hass, user_input)
+            errors = await CHECKS[part](self.hass, user_input)
             if not errors:
                 self._options |= user_input
                 if step == "user":
@@ -254,7 +273,7 @@ class PlannerOptionsFlow(OptionsFlowWithReload):
         schema = await _schema(self.hass, step)
         errors: dict[str, str] = {}
         if user_input is not None:
-            errors = CHECKS[step](self.hass, user_input)
+            errors = await CHECKS[step](self.hass, user_input)
             if not errors:
                 # An optional field that was cleared is missing from user_input.
                 kept = {
@@ -263,7 +282,11 @@ class PlannerOptionsFlow(OptionsFlowWithReload):
                     if key not in schema.schema
                 }
                 return self.async_create_entry(data=kept | user_input)
-        values = self.config_entry.options if user_input is None else user_input
+        values = user_input
+        if values is None:
+            options = self.config_entry.options
+            # An older version stored one entity ID instead of a list.
+            values = options | {c.CONF_WEATHER: selected_weather(options)}
         return self.async_show_form(
             step_id=step,
             data_schema=self.add_suggested_values_to_schema(schema, values),

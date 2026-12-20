@@ -8,7 +8,7 @@
           "load_energy": "House load",
           "battery_soc": "Battery state of charge",
           "outdoor_temperature": "Outdoor temperature",
-          "weather": "Weather forecast",
+          "weather": "Weather forecasts",
           "buy_price": "Buy price",
           "sell_price": "Sell price",
           "pv_forecast": "Solar forecast"
@@ -16,7 +16,7 @@
         "data_description": {
           "load_energy": "Total energy sensor in kWh with long-term statistics",
           "outdoor_temperature": "Measured temperature with long-term statistics",
-          "weather": "Must provide an hourly forecast",
+          "weather": "Leave empty to use the average of all weather entities with an hourly forecast. Home Assistant can't tell which place they are for: if some are for another place, select the right ones by hand.",
           "buy_price": "Sensor whose attributes list the prices by time, including fees",
           "sell_price": "Optional. Without it, exported energy is worth nothing.",
           "pv_forecast": "Choose one or more. They are added up, so choose each array only once."
@@ -65,6 +65,7 @@
     "error": {
       "no_prices": "No prices with a time were found in the attributes of this sensor",
       "no_pv": "Choose at least one forecast",
+      "no_weather_forecast": "No hourly weather forecast was received. Add a weather integration with an hourly forecast, select another entity, or try again later.",
       "battery": "The reserve must be lower than the highest level for grid charging",
       "delay_end": "Choose the entity with the end time",
       "levels": "Enter positive numbers separated by commas"
@@ -88,7 +89,7 @@
           "load_energy": "House load",
           "battery_soc": "Battery state of charge",
           "outdoor_temperature": "Outdoor temperature",
-          "weather": "Weather forecast",
+          "weather": "Weather forecasts",
           "buy_price": "Buy price",
           "sell_price": "Sell price",
           "pv_forecast": "Solar forecast"
@@ -96,7 +97,7 @@
         "data_description": {
           "load_energy": "Total energy sensor in kWh with long-term statistics",
           "outdoor_temperature": "Measured temperature with long-term statistics",
-          "weather": "Must provide an hourly forecast",
+          "weather": "Leave empty to use the average of all weather entities with an hourly forecast. Home Assistant can't tell which place they are for: if some are for another place, select the right ones by hand.",
           "buy_price": "Sensor whose attributes list the prices by time, including fees",
           "sell_price": "Optional. Without it, exported energy is worth nothing.",
           "pv_forecast": "Choose one or more. They are added up, so choose each array only once."
@@ -168,6 +169,7 @@
     "error": {
       "no_prices": "No prices with a time were found in the attributes of this sensor",
       "no_pv": "Choose at least one forecast",
+      "no_weather_forecast": "No hourly weather forecast was received. Add a weather integration with an hourly forecast, select another entity, or try again later.",
       "battery": "The reserve must be lower than the highest level for grid charging",
       "delay_end": "Choose the entity with the end time",
       "levels": "Enter positive numbers separated by commas"
@@ -230,6 +232,12 @@
       "solar_error_yesterday": {
         "name": "Solar forecast error yesterday"
       }
+    }
+  },
+  "issues": {
+    "no_weather_forecast": {
+      "title": "No weather forecast for the charging plan",
+      "description": "None of the weather entities used by Grid Charge Planner has delivered an hourly forecast for at least an hour. The last forecast is used for up to 12 hours. After that, there is no plan.\n\nCheck that your weather integration works. You can also add another one with an hourly forecast, or select other entities under *Configure* > *Inputs*.\n\nThis message disappears when a forecast arrives."
     }
   }
 }

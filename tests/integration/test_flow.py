@@ -13,7 +13,9 @@ from custom_components.grid_charge_planner.config_flow import (
 
 from .conftest import OPTIONS
 
-INPUTS = {k: v for k, v in OPTIONS.items() if k in list(OPTIONS)[:7]}
+INPUTS = {k: v for k, v in OPTIONS.items() if k in list(OPTIONS)[:7]} | {
+    "weather": ["weather.home"]
+}
 BATTERY = {k: v for k, v in OPTIONS.items() if k not in INPUTS}
 TRANSLATIONS = Path(const.__file__).parent / "translations"
 
@@ -37,7 +39,7 @@ async def test_setup(house):
     assert answer["errors"] == {"solar_delay_end": "delay_end"}
     answer = await submit({})
     assert answer["type"] is FlowResultType.CREATE_ENTRY
-    assert answer["options"].items() >= OPTIONS.items()
+    assert answer["options"].items() >= (OPTIONS | INPUTS).items()
     await house.settle()
 
 

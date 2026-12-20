@@ -26,6 +26,7 @@ async def async_get_config_entry_diagnostics(
         "limited_by": data.limited_by,
         "soc": data.soc,
         "solar_delay_until": data.delay_until,
+        "weather": coordinator.weather.diagnostics(),
         "model": coordinator.model and asdict(coordinator.model),
         "load": {day.isoformat(): hours for day, hours in data.load.items()},
         "slots": [asdict(slot) for slot in data.slots],
